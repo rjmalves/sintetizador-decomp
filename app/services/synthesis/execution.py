@@ -6,6 +6,7 @@ from typing import List, Optional
 import pandas as pd
 
 from app.internal.constants import (
+    BLOCK_COL,
     EXECUTION_SYNTHESIS_METADATA_OUTPUT,
     EXECUTION_SYNTHESIS_SUBDIR,
     RUNTIME_COL,
@@ -140,7 +141,11 @@ class ExecutionSynthetizer:
             cls._log("Dados de inviabilidades não encontrados", ERROR)
             raise RuntimeError()
 
-        return cls.__append_execution(df, Variable.INVIABILIDADES.value, uow)
+        df = cls.__append_execution(df, Variable.INVIABILIDADES.value, uow)
+        # A previous execution read back from parquet holds these nullable
+        # integer columns as float64; keep them Int64 so every execution
+        # writes the same schema.
+        return df.astype({BLOCK_COL: "Int64", "codigo": "Int64"})
 
     @classmethod
     def _resolve_runtime(cls, uow: AbstractUnitOfWork) -> pd.DataFrame:
