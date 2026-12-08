@@ -298,10 +298,10 @@ def infeasibilities(
                 ITERATION_COL: iterations,
                 SCENARIO_COL: scenarios,
                 STAGE_COL: stages,
-                "codigo": constraint_codes,
+                "codigo": pd.array(constraint_codes, dtype="Int64"),
                 "violacao": violations,
                 UNIT_COL: units,
-                BLOCK_COL: blocks,
+                BLOCK_COL: pd.array(blocks, dtype="Int64"),
                 "limite": bounds,
                 SUBMARKET_NAME_COL: submarkets,
             }
