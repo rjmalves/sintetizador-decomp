@@ -3,6 +3,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
 from idecomp.decomp import Decomptim, Relato
 
 from app.internal.constants import (
@@ -157,4 +158,33 @@ def test_sintese_inviabilidades(test_settings):
     assert df.at[0, "limite"] == "L. INF"
     assert df.at[0, "submercado"] is None
     assert df.at[0, "execucao"] == 0
+    assert df["patamar"].dtype == "Int64"
+    assert df["codigo"].dtype == "Int64"
     __valida_metadata(synthesis_str, df_meta)
+
+
+def test_sintese_inviabilidades_mantem_inteiros_ao_anexar_execucao(
+    test_settings,
+):
+    # pd.read_parquet devolve como float64 uma coluna inteira com nulos.
+    existente = pd.DataFrame(
+        {
+            "tipo": ["TI", "RE"],
+            "codigo": [1.0, 181.0],
+            "patamar": [np.nan, 2.0],
+            "execucao": [0, 0],
+        }
+    )
+    with patch(
+        "app.adapters.repository.export.TestExportRepository.read_df",
+        return_value=existente,
+    ):
+        df, _ = __sintetiza_com_mock("INVIABILIDADES")
+
+    assert df["patamar"].dtype == "Int64"
+    assert df["codigo"].dtype == "Int64"
+    assert df["patamar"].isna().tolist()[:2] == [True, False]
+    assert df["execucao"].max() == 1
+    tabela = pa.Table.from_pandas(df)
+    assert tabela.schema.field("patamar").type == pa.int64()
+    assert tabela.schema.field("codigo").type == pa.int64()
