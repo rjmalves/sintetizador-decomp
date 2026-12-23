@@ -1,3 +1,7 @@
+# v3.0.2
+
+- Correção na síntese de `INVIABILIDADES`, que gravava as colunas `patamar` e `codigo` como `float64` a partir da segunda execução, alterando o schema do arquivo entre execuções de um mesmo caso.
+
 # v3.0.1
 
 - Arquivo `uv.lock` passa a ser versionado no repositório, garantindo reprodutibilidade dos ambientes de desenvolvimento e de CI. Os workflows de CI passam a usar `uv sync --locked`, falhando caso o lockfile esteja desatualizado em relação ao `pyproject.toml`.
