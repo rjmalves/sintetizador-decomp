@@ -142,9 +142,9 @@ class ExecutionSynthetizer:
             raise RuntimeError()
 
         df = cls.__append_execution(df, Variable.INVIABILIDADES.value, uow)
-        # A previous execution read back from parquet holds these nullable
-        # integer columns as float64; keep them Int64 so every execution
-        # writes the same schema.
+        # read_df returns these nullable integer columns as float64 for CSV
+        # output and for parquet written before they were Int64; cast so
+        # every execution writes the same schema.
         return df.astype({BLOCK_COL: "Int64", "codigo": "Int64"})
 
     @classmethod
